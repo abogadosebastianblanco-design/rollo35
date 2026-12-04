@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rollo 35">
+<title>Rollo 35</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juguetón, retro, de bolsillo
+   IDEA: una compacta de 35 mm de los 90 con rollo cargado
+   PICTURE: el cuerpo de la cámara con su ventana, contador y disparador
+   COLOUR and TYPE: fondo rojo laca, cuerpo carbón de cuero, cromo, LCD naranja; Rubik Mono One + Outfit
+   LAYOUT: una columna centrada de 460px, cámara arriba, controles debajo */
+:root{color-scheme:light dark;--bg:light-dark(#c63b25,#4a140c);--ink:#fff7ef;--body:#1c1b19;--chrome:#d8d4cc;--lcd:#ff8a24;--soft:light-dark(#ffffffcc,#ffffff99)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:460px;margin:0 auto;padding:14px 16px 40px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px}
+button:focus-visible,label:focus-within{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.logo{font-family:"Rubik Mono One",sans-serif;font-size:22px;letter-spacing:.5px;line-height:1}
+nav{display:flex;gap:6px;background:#0003;border-radius:99px;padding:4px}
+nav button{padding:0 14px;border-radius:99px;background:transparent;font-weight:600;font-size:15px}
+nav button[aria-current=true]{background:var(--ink);color:#2a0d07}
+</style>
+<header><div class="logo">ROLLO 35</div>
+<nav><button id="nCam" aria-current="true">Cámara</button><button id="nLab">Revelados</button></nav></header>
+
+<style>
+.cam{background:var(--body) radial-gradient(#ffffff0d 1px,transparent 1.4px) 0 0/5px 5px;border-radius:26px;padding:0 0 18px;box-shadow:0 24px 40px -18px #0009,inset 0 -3px 0 #000,inset 0 2px 0 #ffffff1a;overflow:hidden}
+.plate{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:linear-gradient(#f1efea,#b9b4ab);color:#1c1b19;border-bottom:2px solid #8c877e}
+.plate b{font-family:"Rubik Mono One",sans-serif;font-size:14px}
+.dial{display:flex;align-items:baseline;gap:3px;background:#2a2622;color:var(--lcd);font:700 20px "Courier New",monospace;padding:4px 10px;border-radius:8px;box-shadow:inset 0 2px 6px #000;text-shadow:0 0 6px #ff5a00}
+.dial small{font-size:13px;opacity:.8}
+.win{position:relative;margin:16px 16px 0;aspect-ratio:4/3;border-radius:14px;background:radial-gradient(120% 90% at 30% 20%,#3a4652,#0b0d10 70%);box-shadow:inset 0 0 0 3px #000,inset 0 0 0 5px #444,inset 0 10px 30px #000;overflow:hidden;display:grid;place-items:center}
+.win video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.win .msg{position:relative;text-align:center;padding:18px;color:#e9e2d6;font-size:15px;max-width:30ch}
+.win .msg strong{display:block;font-size:18px;margin-bottom:4px}
+.glare{position:absolute;inset:0;background:linear-gradient(135deg,#ffffff22,transparent 40%);pointer-events:none}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.on{animation:fl .35s ease-out}@keyframes fl{0%{opacity:1}100%{opacity:0}}
+.busy{position:absolute;left:10px;bottom:10px;background:#000a;padding:4px 10px;border-radius:99px;font-size:13px;color:#fff}
+.strip{display:flex;align-items:center;gap:10px;margin:14px 16px 0;padding:8px 10px;border-radius:10px;background:#0d0c0b;box-shadow:inset 0 2px 8px #000}
+.can{width:34px;height:44px;border-radius:6px;flex:none;box-shadow:inset -6px 0 0 #0003,inset 0 6px 0 #fff3}
+.strip .t{font-weight:800;color:#fff;line-height:1.15}.strip .t small{display:block;font-weight:400;color:#bdb6ab;font-size:13px}
+.ctr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 16px 0}
+.tg{display:flex;flex-wrap:wrap;gap:8px}
+.tg label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:99px;background:#2b2926;color:#d9d3c8;font-size:14px;cursor:pointer;user-select:none}
+.tg input{accent-color:var(--lcd);width:18px;height:18px;margin:0}
+.flip{background:#2b2926;color:#d9d3c8;border-radius:99px;padding:0 12px;font-size:14px}
+.shut{width:84px;height:84px;flex:none;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ff6b4d,#b8210f 60%,#7a1508);box-shadow:0 0 0 6px #c9c4bb,0 0 0 9px #3a3632,0 8px 16px #000;transition:transform .08s}
+.shut:active{transform:scale(.92)}.shut:disabled{filter:grayscale(.8) brightness(.6)}
+.below{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;border-radius:14px;padding:0 16px;font-weight:800;background:var(--ink);color:#2a0d07}
+.btn.alt{background:#0003;color:var(--ink);box-shadow:inset 0 0 0 2px #fff6}
+.link{background:none;color:var(--ink);text-decoration:underline;font-size:15px;padding:0;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c1b19;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;box-shadow:0 8px 20px #0007;max-width:90vw}
+</style>
+<section id="vCam">
+<div class="cam">
+  <div class="plate"><b>R‑35 AUTO</b><div class="dial"><span id="cnt">0</span><small id="exp">/36</small></div></div>
+  <div class="win" id="win">
+    <video id="vid" playsinline muted autoplay hidden></video>
+    <div class="msg" id="msg"><strong>Sin vista previa</strong>Como un rollo de verdad: apunta, dispara y espera al revelado.</div>
+    <div class="glare"></div><div class="flash" id="flash"></div>
+    <div class="busy" id="busy" hidden>Avanzando rollo…</div>
+  </div>
+  <div class="strip"><div class="can" id="can"></div><div class="t" id="stripT">Sin rollo<small>Carga una película para empezar</small></div></div>
+  <div class="ctr">
+    <div class="tg">
+      <label><input type="checkbox" id="oDate">Fecha</label>
+      <label><input type="checkbox" id="oLeak">Fugas de luz</label>
+      <button class="flip" id="flip" hidden>Girar</button>
+    </div>
+    <button class="shut" id="shut" aria-label="Disparar"></button>
+  </div>
+</div>
+<div class="below"><button class="btn" id="main">Cargar rollo</button></div>
+<button class="link" id="imp">Importar foto de la galería</button>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fImp" accept="image/*" hidden>
+</section>
+
+<style>
+.sheet h2,.lab h2{font-size:32px;line-height:1.05;margin:4px 0 6px;text-wrap:balance}
+.sheet p.s{margin:0 0 14px;opacity:.9}
+.films{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.film{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:12px;border-radius:16px;background:#0002;box-shadow:inset 0 0 0 2px #fff3}
+.film[aria-pressed=true]{background:var(--ink);color:#2a0d07;box-shadow:none}
+.film .can{width:30px;height:38px}
+.film b{font-size:17px;line-height:1.1}.film span{font-size:14px;opacity:.85;line-height:1.3}.film em{font-style:normal;font-size:13px;font-weight:600;opacity:.75}
+.seg{display:flex;gap:6px;margin:16px 0;background:#0003;padding:4px;border-radius:14px}
+.seg button{flex:1;border-radius:10px;background:transparent;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:#2a0d07}
+.note{font-size:13px;opacity:.8;margin-top:10px}
+</style>
+<section id="vPick" class="sheet" hidden>
+<h2>Elige tu película</h2><p class="s">Quedas con ella hasta terminar el rollo.</p>
+<div class="films" id="films"></div>
+<div class="seg" id="seg"><button data-n="12">12 fotos</button><button data-n="24">24 fotos</button><button data-n="36">36 fotos</button></div>
+<div class="below" style="margin-top:0"><button class="btn alt" id="pBack">Volver</button><button class="btn" id="pLoad">Cargar rollo</button></div>
+<p class="note">Perfiles aproximados, inspirados en el look de cada película.</p>
+</section>
+
+<style>
+.tank{background:var(--body);border-radius:22px;padding:28px 20px;text-align:center;color:#fff}
+.tank b{display:block;font-size:22px;margin-bottom:12px}
+.bar{height:10px;border-radius:99px;background:#333;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--lcd);transition:width .3s}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#111;padding:8px;border-radius:12px}
+.grid button{position:relative;padding:0;aspect-ratio:3/4;background:#222;border-radius:4px;overflow:hidden}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.grid span{position:absolute;left:4px;bottom:2px;font:700 11px "Courier New",monospace;color:var(--lcd)}
+.rolls{display:flex;flex-direction:column;gap:10px}
+.roll{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#0002;box-shadow:inset 0 0 0 2px #fff3}
+.roll .i{flex:1;line-height:1.25}.roll .i small{display:block;opacity:.8}
+.roll button{padding:0 12px;border-radius:12px;background:var(--ink);color:#2a0d07;font-weight:700;font-size:14px}
+.roll button.del{background:#0003;color:var(--ink)}
+.empty{padding:28px;text-align:center;border-radius:16px;background:#0002}
+</style>
+<section id="vDev" class="lab" hidden>
+<div class="tank" id="tank"><b id="tankT">Revelando…</b><div class="bar"><i id="bar"></i></div></div>
+<div id="sheetBox" hidden><h2 id="devT">Tu rollo</h2><p id="devS" style="margin:0 0 12px"></p><div class="grid" id="grid"></div>
+<div class="below"><button class="btn" id="dNew">Nuevo rollo</button></div></div>
+</section>
+
+<section id="vLab" class="lab" hidden>
+<h2>Revelados</h2><p style="margin:0 0 14px">Tus rollos terminados, guardados en este dispositivo.</p>
+<div class="rolls" id="rolls"></div>
+</section>
+</div>
+
+<style>
+.view{position:fixed;inset:0;background:#000e;display:flex;flex-direction:column;z-index:9;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.view .im{flex:1;display:grid;place-items:center;padding:12px;min-height:0}
+.view img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px}
+.view .bt{display:flex;gap:8px;padding:12px 16px 16px}
+.view .bt button{flex:1;border-radius:14px;background:#2b2926;color:#fff;font-weight:700}
+.view .bt button.sv{background:var(--lcd);color:#1c1b19}
+</style>
+<div class="view" id="view" hidden><div class="im"><img id="vImg" alt="Foto revelada"></div>
+<div class="bt"><button id="vPrev" aria-label="Anterior">‹</button><button class="sv" id="vSave">Guardar</button><button id="vClose">Cerrar</button><button id="vNext" aria-label="Siguiente">›</button></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const FILMS=[
+ {id:'portra',n:'Portra 400',iso:400,d:'Piel cálida y suave, el rollo de bodas y retratos.',col:'#ece6da',st:'#e8641c',lo:[.05,.045,.04],hi:[.99,.96,.9],ga:[.95,.98,1.03],con:.15,sat:.88,sh:[0,.01,.02],hl:[.03,.015,-.01],gr:10,vig:.18},
+ {id:'gold',n:'Gold 200',iso:200,d:'Dorado y nostálgico, sol de la tarde.',col:'#f5b400',st:'#c8102e',lo:[.04,.03,.02],hi:[1,.95,.82],ga:[.92,.97,1.08],con:.3,sat:1.12,sh:[.01,0,-.01],hl:[.04,.02,-.03],gr:12,vig:.25},
+ {id:'superia',n:'Superia 400',iso:400,d:'Verdes Fuji y sombras frías, foto de calle.',col:'#1f8a4c',st:'#e6e6e6',lo:[.03,.05,.05],hi:[.96,.99,.97],ga:[1.03,.97,.99],con:.3,sat:1.05,sh:[-.02,.015,.02],hl:[.01,.01,0],gr:14,vig:.2},
+ {id:'chrome',n:'Classic Chrome',iso:160,d:'Colores apagados y sombras duras, estilo documental.',col:'#3b3f45',st:'#b9b4ab',lo:[.03,.03,.035],hi:[.96,.95,.92],ga:[1,1,1.02],con:.4,sat:.72,sh:[-.005,.005,.015],hl:[.015,.01,-.005],gr:6,vig:.15},
+ {id:'kodachrome',n:'Kodachrome 64',iso:64,d:'Rojos intensos y contraste de revista vieja.',col:'#7a1f1f',st:'#f5b400',lo:[0,0,.01],hi:[1,.97,.93],ga:[.97,1.02,1.05],con:.5,sat:1.25,sh:[0,-.005,.01],hl:[.02,.01,-.02],gr:5,vig:.28},
+ {id:'cinestill',n:'CineStill 800T',iso:800,d:'Luz de tungsteno y halos rojos en luces de noche.',col:'#23324f',st:'#d6202f',lo:[.03,.05,.07],hi:[.95,.97,1],ga:[1.04,1,.94],con:.3,sat:1,sh:[-.02,.01,.03],hl:[.02,0,0],gr:20,vig:.22,hal:true},
+ {id:'trix',n:'Tri‑X 400',iso:400,d:'Blanco y negro con grano marcado, de reportero.',col:'#f2f2ee',st:'#111',lo:[.04,.04,.04],hi:[.98,.98,.98],ga:[1,1,1],con:.55,sat:0,sh:[0,0,0],hl:[0,0,0],gr:26,vig:.3,bw:[.35,.55,.1]}
+];
+const F=id=>FILMS.find(f=>f.id===id)||FILMS[0];
+const $=s=>document.querySelector(s);
+let S={roll:null,set:{date:true,leak:true},rolls:[]};
+try{const j=JSON.parse(localStorage.getItem('r35')||'null');if(j)S=Object.assign(S,j)}catch(e){}
+const save=()=>{try{localStorage.setItem('r35',JSON.stringify(S))}catch(e){}};
+
+let idb=null;const mem=[];
+const idbReady=new Promise(res=>{try{const q=indexedDB.open('rollo35',1);q.onupgradeneeded=()=>{q.result.createObjectStore('shots',{keyPath:'id',autoIncrement:true}).createIndex('roll','roll')};q.onsuccess=()=>{idb=q.result;res()};q.onerror=()=>res()}catch(e){res()}});
+async function putShot(rec){await idbReady;if(idb){try{await new Promise((ok,ko)=>{const t=idb.transaction('shots','readwrite');t.objectStore('shots').add(rec);t.oncomplete=ok;t.onerror=()=>ko(t.error)});return}catch(e){}}mem.push(rec)}
+async function getShots(roll){await idbReady;let out=mem.filter(r=>r.roll===roll);if(idb){try{const r=await new Promise((ok,ko)=>{const q=idb.transaction('shots').objectStore('shots').index('roll').getAll(roll);q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)});out=r.concat(out)}catch(e){}}return out.sort((a,b)=>a.n-b.n)}
+async function delShots(roll){for(let i=mem.length-1;i>=0;i--)if(mem[i].roll===roll)mem.splice(i,1);await idbReady;if(!idb)return;try{const t=idb.transaction('shots','readwrite');const q=t.objectStore('shots').index('roll').openCursor(roll);q.onsuccess=()=>{const c=q.result;if(c){c.delete();c.continue()}}}catch(e){}}
+
+function lutFor(f){return [0,1,2].map(c=>{const a=new Uint8ClampedArray(256);for(let i=0;i<256;i++){let x=Math.pow(i/255,f.ga[c]);const sc=x*x*(3-2*x);x=x+(sc-x)*f.con;a[i]=Math.round((f.lo[c]+x*(f.hi[c]-f.lo[c]))*255)}return a})}
+function grade(cv,f){
+ const W=cv.width,H=cv.height,ctx=cv.getContext('2d',{willReadFrequently:true});
+ const im=ctx.getImageData(0,0,W,H),d=im.data,[lr,lg,lb]=lutFor(f);
+ let seed=(Math.random()*4294967295>>>0)||7;const cx=W/2,cy=H/2,md=cx*cx+cy*cy,bw=f.bw;
+ for(let y=0;y<H;y++){const dy=(y-cy)*(y-cy);for(let x=0;x<W;x++){
+  const i=(y*W+x)*4;let r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255;const L=.299*r+.587*g+.114*b;
+  if(bw){r=g=b=bw[0]*r+bw[1]*g+bw[2]*b}else{r=L+(r-L)*f.sat;g=L+(g-L)*f.sat;b=L+(b-L)*f.sat}
+  const ws=(1-L)*(1-L),wh=L*L;r+=f.sh[0]*ws+f.hl[0]*wh;g+=f.sh[1]*ws+f.hl[1]*wh;b+=f.sh[2]*ws+f.hl[2]*wh;
+  r=r<0?0:r>1?1:r;g=g<0?0:g>1?1:g;b=b<0?0:b>1?1:b;
+  seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;const m=2*L-1;const n=((seed>>>0)/4294967296-.5)*2*f.gr*(1-m*m*.6);
+  const t=((x-cx)*(x-cx)+dy)/md,v=1-f.vig*t*(.4+.6*t);
+  d[i]=(lr[(r*255+.5)|0]+n)*v;d[i+1]=(lg[(g*255+.5)|0]+n)*v;d[i+2]=(lb[(b*255+.5)|0]+n)*v}}
+ ctx.putImageData(im,0,0);return ctx}
+function halation(ctx,W,H){const s=document.createElement('canvas');s.width=Math.max(8,W/24|0);s.height=Math.max(6,H/24|0);const c=s.getContext('2d',{willReadFrequently:true});c.drawImage(ctx.canvas,0,0,s.width,s.height);const im=c.getImageData(0,0,s.width,s.height),d=im.data;for(let i=0;i<d.length;i+=4){const L=(.299*d[i]+.587*d[i+1]+.114*d[i+2])/255,k=L>.72?(L-.72)/.28:0;d[i]=255*k;d[i+1]=60*k;d[i+2]=20*k;d[i+3]=255}c.putImageData(im,0,0);ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.75;ctx.imageSmoothingQuality='high';ctx.drawImage(s,0,0,W,H);ctx.drawImage(s,-W*.02,-H*.02,W*1.04,H*1.04);ctx.restore()}
+function leak(ctx,W,H){const x=Math.random()<.5?0:W,y=Math.random()*H,R=Math.max(W,H)*(.35+Math.random()*.3),g=ctx.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,'rgba(255,80,20,.8)');g.addColorStop(.45,'rgba(255,150,40,.35)');g.addColorStop(1,'rgba(255,150,40,0)');ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}
+function stamp(ctx,W,H){const n=new Date(),p=v=>String(v).padStart(2,' ');const t=`'${String(n.getFullYear()).slice(2)} ${p(n.getMonth()+1)} ${p(n.getDate())}`;const z=Math.round(Math.min(W,H)*.045);ctx.save();ctx.font=`700 ${z}px "Courier New",monospace`;ctx.textAlign='right';ctx.fillStyle='#ff9a2e';ctx.shadowColor='rgba(255,80,0,.95)';ctx.shadowBlur=z*.45;for(let k=0;k<2;k++)ctx.fillText(t,W-z*1.3,H-z*1.1);ctx.restore()}
+
+async function develop(src,mirror){
+ const f=F(S.roll.film),sw=src.videoWidth||src.naturalWidth,sh=src.videoHeight||src.naturalHeight,k=Math.min(1,2560/Math.max(sw,sh));
+ const cv=document.createElement('canvas');cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);const W=cv.width,H=cv.height;
+ const c0=cv.getContext('2d',{willReadFrequently:true});if(mirror){c0.translate(W,0);c0.scale(-1,1)}c0.drawImage(src,0,0,W,H);c0.setTransform(1,0,0,1,0,0);
+ const ctx=grade(cv,f);if(f.hal)halation(ctx,W,H);if(S.set.leak&&!f.bw&&Math.random()<.3)leak(ctx,W,H);if(S.set.date)stamp(ctx,W,H);
+ const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));if(!blob)throw new Error('blob');
+ await putShot({roll:S.roll.id,n:S.roll.shot+1,film:f.id,blob,t:Date.now()});S.roll.shot++;save()}
+
+let AC=null;function snd(kind){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const ticks=kind==='wind'?6:1;for(let j=0;j<ticks;j++){const len=kind==='shut'?.09:.025,b=AC.createBuffer(1,AC.sampleRate*len|0,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,kind==='shut'?3:6);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=kind==='shut'?.5:.25;s.buffer=b;s.connect(g).connect(AC.destination);s.start(AC.currentTime+j*.07)}}catch(e){}}
+let tT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,2600)}
+
+let stream=null,facing='environment',live=false,busy=false;
+async function startCam(){try{if(!navigator.mediaDevices?.getUserMedia)return;if(stream)stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:3840},height:{ideal:2880}},audio:false});const v=$('#vid');v.srcObject=stream;await v.play();v.style.transform=facing==='user'?'scaleX(-1)':'';v.hidden=false;$('#msg').hidden=true;$('#flip').hidden=false;live=true}catch(e){live=false}}
+
+const views={vCam:'#nCam',vLab:'#nLab'};
+function show(id){for(const s of ['vCam','vPick','vDev','vLab'])$('#'+s).hidden=s!==id;$('#nCam').setAttribute('aria-current',String(id==='vCam'||id==='vPick'));$('#nLab').setAttribute('aria-current',String(id==='vLab'||id==='vDev'));window.scrollTo(0,0)}
+function renderCam(){
+ const r=S.roll,f=r&&F(r.film);$('#oDate').checked=S.set.date;$('#oLeak').checked=S.set.leak;
+ $('#cnt').textContent=r?r.shot:0;$('#exp').textContent='/'+(r?r.exp:36);
+ const can=$('#can');can.style.background=f?`linear-gradient(${f.col} 0 62%,${f.st} 62% 74%,${f.col} 74%)`:'#333';
+ $('#stripT').innerHTML=f?`${f.n}<small>${r.shot>=r.exp?'Rollo terminado: revélalo':`Quedan ${r.exp-r.shot} fotos · ISO ${f.iso}`}</small>`:'Sin rollo<small>Carga una película para empezar</small>';
+ $('#main').textContent=!r?'Cargar rollo':r.shot>0?'Revelar rollo':'Cambiar rollo';
+ $('#shut').disabled=!!r&&r.shot>=r.exp}
+
+let pick={film:'portra',exp:36};
+function renderPick(){
+ $('#films').innerHTML=FILMS.map(f=>`<button class="film" data-id="${f.id}" aria-pressed="${f.id===pick.film}"><div class="can" style="background:linear-gradient(${f.col} 0 62%,${f.st} 62% 74%,${f.col} 74%)"></div><b>${f.n}</b><em>ISO ${f.iso}</em><span>${f.d}</span></button>`).join('');
+ for(const b of $('#seg').children)b.setAttribute('aria-pressed',String(+b.dataset.n===pick.exp))}
+$('#films').onclick=e=>{const b=e.target.closest('.film');if(b){pick.film=b.dataset.id;renderPick()}};
+$('#seg').onclick=e=>{const b=e.target.closest('button');if(b){pick.exp=+b.dataset.n;renderPick()}};
+$('#pBack').onclick=()=>{show('vCam')};
+$('#pLoad').onclick=()=>{S.roll={id:Date.now().toString(36),film:pick.film,exp:pick.exp,shot:0};save();snd('wind');renderCam();show('vCam');toast(F(pick.film).n+' cargado')};
+
+async function take(src,mirror){if(busy)return;busy=true;$('#busy').hidden=false;await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));try{await develop(src,mirror);snd('wind');if(S.roll.shot>=S.roll.exp)toast('¡Rollo terminado! Ya puedes revelarlo')}catch(e){toast('No se pudo guardar la foto')}busy=false;$('#busy').hidden=true;renderCam()}
+async function fromFile(file){if(!file)return;const u=URL.createObjectURL(file),img=new Image();img.src=u;try{await img.decode();await take(img,false)}catch(e){toast('No se pudo leer la imagen')}URL.revokeObjectURL(u)}
+function ready(){if(!S.roll){renderPick();show('vPick');return false}if(S.roll.shot>=S.roll.exp){toast('Rollo terminado: revélalo');return false}return !busy}
+$('#shut').onclick=()=>{if(!ready())return;snd('shut');const fl=$('#flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');if(live)take($('#vid'),facing==='user');else $('#fCam').click()};
+$('#fCam').onchange=e=>{fromFile(e.target.files[0]);e.target.value=''};
+$('#imp').onclick=()=>{if(ready())$('#fImp').click()};
+$('#fImp').onchange=e=>{fromFile(e.target.files[0]);e.target.value=''};
+$('#flip').onclick=()=>{facing=facing==='user'?'environment':'user';startCam()};
+$('#oDate').onchange=e=>{S.set.date=e.target.checked;save()};
+$('#oLeak').onchange=e=>{S.set.leak=e.target.checked;save()};
+$('#main').onclick=()=>{const r=S.roll;if(r&&r.shot>0){S.rolls.unshift({id:r.id,film:r.film,count:r.shot,date:Date.now()});S.roll=null;save();renderCam();openRoll(r.id,true)}else{pick.film=r?r.film:pick.film;S.roll=null;save();renderCam();renderPick();show('vPick')}};
+
+let urls=[],cur=[],idx=0;
+async function openRoll(id,anim){
+ show('vDev');$('#sheetBox').hidden=true;$('#tank').hidden=!anim;
+ if(anim){const steps=['Rebobinando','Revelador','Fijador','Lavado','Secando'];for(let i=0;i<=steps.length;i++){$('#tankT').textContent=(steps[i]||'Listo')+'…';$('#bar').style.width=(i/steps.length*100)+'%';await new Promise(r=>setTimeout(r,560))}$('#tank').hidden=true}
+ urls.forEach(u=>URL.revokeObjectURL(u));const shots=await getShots(id);cur=shots;urls=shots.map(s=>URL.createObjectURL(s.blob));
+ const meta=S.rolls.find(r=>r.id===id),f=F(meta?meta.film:shots[0]?.film);
+ $('#devT').textContent=f.n;$('#devS').textContent=shots.length?`${shots.length} fotos reveladas · toca una para verla y guardarla`:'Este rollo no tiene fotos en este dispositivo.';
+ $('#grid').innerHTML=urls.map((u,i)=>`<button data-i="${i}"><img src="${u}" alt="Foto ${i+1}"><span>${i+1}</span></button>`).join('');$('#sheetBox').hidden=false}
+$('#grid').onclick=e=>{const b=e.target.closest('button');if(b){idx=+b.dataset.i;openView()}};
+$('#dNew').onclick=()=>{renderPick();show('vPick')};
+function openView(){$('#vImg').src=urls[idx];$('#view').hidden=false}
+$('#vClose').onclick=()=>$('#view').hidden=true;
+$('#vPrev').onclick=()=>{idx=(idx-1+urls.length)%urls.length;openView()};
+$('#vNext').onclick=()=>{idx=(idx+1)%urls.length;openView()};
+document.addEventListener('keydown',e=>{if($('#view').hidden)return;if(e.key==='ArrowLeft')$('#vPrev').click();if(e.key==='ArrowRight')$('#vNext').click();if(e.key==='Escape')$('#vClose').click()});
+let DL=null;try{window.claude?.use?.('downloads').then(x=>DL=x).catch(()=>{})}catch(e){}
+$('#vSave').onclick=async()=>{const s=cur[idx];if(!s)return;const name=`rollo35_${F(s.film).id}_${String(s.n).padStart(2,'0')}.jpg`;
+ try{if(DL){await DL.save({filename:name,data:s.blob});return}const file=new File([s.blob],name,{type:'image/jpeg'});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return}const a=document.createElement('a');a.href=urls[idx];a.download=name;a.click()}catch(e){if(e?.code!=='declined'&&e?.name!=='AbortError')toast('Mantén presionada la foto para guardarla')}};
+
+function renderLab(){const b=$('#rolls');if(!S.rolls.length){b.innerHTML='<div class="empty">Aún no has revelado ningún rollo.</div>';return}
+ b.innerHTML=S.rolls.map(r=>{const f=F(r.film),d=new Date(r.date);return `<div class="roll"><div class="can" style="width:30px;height:38px;background:linear-gradient(${f.col} 0 62%,${f.st} 62% 74%,${f.col} 74%)"></div><div class="i"><b>${f.n}</b><small>${r.count} fotos · ${d.toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'})}</small></div><button data-v="${r.id}">Ver</button><button class="del" data-d="${r.id}">Borrar</button></div>`}).join('')}
+$('#rolls').onclick=async e=>{const v=e.target.closest('[data-v]'),d=e.target.closest('[data-d]');if(v)openRoll(v.dataset.v,false);if(d){if(d.dataset.ok){await delShots(d.dataset.d);S.rolls=S.rolls.filter(r=>r.id!==d.dataset.d);save();renderLab()}else{d.dataset.ok=1;d.textContent='¿Seguro?'}}};
+$('#nCam').onclick=()=>{renderCam();show('vCam')};
+$('#nLab').onclick=()=>{renderLab();show('vLab')};
+
+renderCam();renderPick();startCam();
+}
+</script>
+</body>
+</html>
