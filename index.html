@@ -105,6 +105,7 @@ nav button[aria-current=true]{background:var(--ink);color:#2a0d07}
 .film{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:12px;border-radius:16px;background:#0002;box-shadow:inset 0 0 0 2px #fff3}
 .film[aria-pressed=true]{background:var(--ink);color:#2a0d07;box-shadow:none}
 .film .can{width:30px;height:38px}
+.film .like{font-size:13px;font-weight:700;opacity:.9;border-top:1px solid currentColor;padding-top:6px;margin-top:2px;width:100%}
 .film b{font-size:17px;line-height:1.1}.film span{font-size:14px;opacity:.85;line-height:1.3}.film em{font-style:normal;font-size:13px;font-weight:600;opacity:.75}
 .seg{display:flex;gap:6px;margin:16px 0;background:#0003;padding:4px;border-radius:14px}
 #cSeg button,#tSeg button{flex:1 0 auto;padding:0 12px;font-size:14px;white-space:nowrap}
@@ -238,8 +239,10 @@ const FILMS=[
  P('lcine','Cinematográfico',200,'Estilo Leica de cine: sombras turquesa y luces cálidas.',['leica','cine'],'#111','#d50000',[.02,.04,.05],[1,.97,.92],M(1),.4,.9,[-.03,.01,.03],[.04,.015,-.02],6,.3),
  P('lmono','Monocromo',100,'Estilo Leica Monochrom: grises ricos y profundos.',['leica','bw'],'#111','#d50000',M(.01),M(.99),M(1),.45,0,Z,Z,8,.3,{bw:[.3,.59,.11]}),
  P('lmonohc','Monocromo alto contraste',400,'Estilo Leica: blanco y negro duro y dramático.',['leica','bw','calle'],'#111','#d50000',Z,M(1),M(1),.8,0,Z,Z,10,.35,{bw:[.35,.55,.1]}),
- P('lselenio','Selenio',100,'Estilo Leica: blanco y negro con tono frío violeta.',['leica','bw'],'#111','#d50000',[.03,.02,.05],[.97,.97,.99],M(1),.45,0,Z,Z,8,.28,{bw:[.3,.59,.11]})
+ P('lselenio','Selenio',100,'Estilo Leica: blanco y negro con tono frío violeta.',['leica','bw'],'#111','#d50000',[.03,.02,.05],[.97,.97,.99],M(1),.45,0,Z,Z,8,.28,{bw:[.3,.59,.11]}),
+ P('centuria','Centuria 100',100,'Medio cuadro: dos fotos verticales en una, tonos verdes vintage.',['calle','creativo'],'#e53935','#1e88e5',[.05,.06,.05],[.96,.98,.93],[1.02,.96,1],.3,.9,[-.015,.02,.01],[.01,.02,0],14,.2,{half:true})
 ];
+const LIKE={mate:'Morandi 200',pastel:'Bubble 400',nochehk:'HK 200',comida:'Yummy 100',rosat:'Joey 100T',lila:'Diary 400',piel:'Beauty 400',lomo:'LM Color 100',redscale:'X-Red 50',quemado:'Burn 800F',mini:'TS-E 50',ccd:'FimoCCD',grpos:'fimo gr',sepia:'FIMO 1903',bwhard:'Seagull 400',selred:'Unicolor 125 / Prism 100',ektar:'EK 80',kodachrome:'KDchrome 64',ektachrome:'EPR 64',v250d:'IMAX 5207',v50d:'5203 50D',v500t:'V3 500T',provia:'RDP 3',classicneg:'fujiNC',fuji400:'Business 400',c200:'Color 200',cinestill:'CStill 800T',cs400d:'CS 400d',eterna:'ETERNA V500',centuria:'Centuria 100','ix-pack':'FIMOPackfilm','ix-color':'Fimo Inst F',delta100:'Delta 100',apx400:'APX 400',pan100:'PAN 100'};
 const CATS=[['all','Todas'],['kodak','Kodak'],['fuji','Fuji rollos'],['fujisim','Fujifilm X'],['leica','Leica'],['cine','Cine'],['bw','B y N'],['retrato','Retrato'],['paisaje','Paisaje'],['calle','Calle'],['noche','Noche'],['creativo','Creativos']];
 const INSTANT=[
  {id:'ix-color',n:'Instant Color',iso:800,d:'Colores suaves, sombras frías y luces lavadas.',col:'#f4f3ef',st:'#2aa7c9',lo:[.08,.08,.1],hi:[.97,.97,.94],ga:[1,.98,.95],con:.2,sat:.9,sh:[-.01,.01,.035],hl:[.03,.02,0],gr:6,vig:.12},
@@ -359,7 +362,7 @@ let pick={type:'35',film:'portra',exp:36,fmt:'mini',cat:'all'};
 function renderPick(){
  const t=TYPES[pick.type];if(!t.films.some(f=>f.id===pick.film))pick.film=t.films[0].id;const hasC=t.films===FILMS;$('#cSeg').hidden=!hasC;if(hasC)$('#cSeg').innerHTML=CATS.map(([k,l])=>`<button data-c="${k}" aria-pressed="${k===pick.cat}">${l}</button>`).join('');const list=hasC&&pick.cat!=='all'?t.films.filter(f=>f.cats.includes(pick.cat)):t.films;
  for(const b of $('#tSeg').children)b.setAttribute('aria-pressed',String(b.dataset.t===pick.type));
- $('#films').innerHTML=list.map(f=>`<button class="film" data-id="${f.id}" aria-pressed="${f.id===pick.film}"><div class="can" style="background:${canGrad(f)}"></div><b>${f.n}</b><em>ISO ${f.iso}</em><span>${f.d}</span></button>`).join('');
+ $('#films').innerHTML=list.map(f=>`<button class="film" data-id="${f.id}" aria-pressed="${f.id===pick.film}"><div class="can" style="background:${canGrad(f)}"></div><b>${f.n}</b><em>ISO ${f.iso}</em><span>${f.d}</span>${LIKE[f.id]?`<small class="like">Parecido a: ${LIKE[f.id]}</small>`:''}</button>`).join('');
  $('#seg').hidden=pick.type==='ix'||pick.type==='pal'||pick.type==='vid';$('#fSeg').hidden=pick.type!=='pal';for(const b of $('#fSeg').children)b.setAttribute('aria-pressed',String(b.dataset.f===pick.fmt));
  for(const b of $('#seg').children)b.setAttribute('aria-pressed',String(+b.dataset.n===pick.exp))}
 $('#tSeg').onclick=e=>{const b=e.target.closest('button');if(b){pick.type=b.dataset.t;renderPick()}};
@@ -378,7 +381,10 @@ $('#ixSave').onclick=()=>{if(ixBlob)saveBlob(ixBlob,`instant_${Date.now()}.${ixB
 
 async function run(fn){if(busy)return;busy=true;$('#busy').hidden=false;await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));let out;
  try{out=await fn();snd('wind');if(S.roll.shot>=S.roll.exp&&S.roll.type!=='ix'&&S.roll.type!=='pal')toast('¡Rollo terminado! Ya puedes revelarlo')}catch(e){toast('No se pudo guardar la foto')}busy=false;$('#busy').hidden=true;renderCam();return out}
-async function takeOne(src,mirror){const r=S.roll;if(r.type==='ix'||r.type==='pal'){const b=await run(()=>shootIx(src,mirror));if(b)showIx(b)}else await run(()=>shoot35(src,mirror))}
+let halfBuf=[];
+async function shootHalf(fr){const f=F(S.roll.film),gap=Math.round(fr[0].width*.04),H=Math.min(fr[0].height,fr[1].height),W=fr[0].width+fr[1].width+gap,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.fillStyle='#0b0b0b';c.fillRect(0,0,W,H);
+ fr.forEach((h,i)=>{const ctx=grade(h,f);extras(ctx,f,h.width,h.height);if(S.set.leak&&Math.random()<.25)leak(ctx,h.width,h.height);c.drawImage(h,i?fr[0].width+gap:0,0)});if(S.set.date)stamp(c,W,H);await store(await toBlob(cv,'image/jpeg',.9),'jpg')}
+async function takeOne(src,mirror){const r=S.roll;if(F(r.film).half){halfBuf.push(toCanvas(src,mirror,1600,3/4));if(halfBuf.length<2){snd('wind');toast('Mitad 1 lista: toma la segunda foto',3500);$('#stripT small').textContent='Medio cuadro: falta la 2ª mitad';return}const fr=halfBuf;halfBuf=[];await run(()=>shootHalf(fr));return}if(r.type==='ix'||r.type==='pal'){const b=await run(()=>shootIx(src,mirror));if(b)showIx(b)}else await run(()=>shoot35(src,mirror))}
 async function loadImg(file){const u=URL.createObjectURL(file),img=new Image();img.src=u;await img.decode();return{img,u}}
 let buf3=[];
 async function fromFile(file){if(!file)return;let L;try{L=await loadImg(file)}catch(e){toast('No se pudo leer la imagen');return}
@@ -400,8 +406,8 @@ $('#flip').onclick=()=>{facing=facing==='user'?'environment':'user';startCam()};
 $('#oDate').onchange=e=>{S.set.date=e.target.checked;save()};
 $('#oLeak').onchange=e=>{S.set.leak=e.target.checked;save()};
 $('#oBurst').onchange=e=>{S.set.burst=e.target.checked;save()};
-function finishRoll(anim){const r=S.roll;S.rolls.unshift({id:r.id,type:r.type||'35',film:r.film,count:r.shot,date:Date.now()});S.roll=null;buf3=[];save();renderCam();openRoll(r.id,anim)}
-$('#main').onclick=()=>{const r=S.roll;if(r&&r.shot>0)finishRoll(r.type!=='ix'&&r.type!=='pal');else{if(r){pick.type=r.type||'35';pick.film=r.film;pick.fmt=r.fmt||'mini'}S.roll=null;buf3=[];save();renderCam();renderPick();show('vPick')}};
+function finishRoll(anim){const r=S.roll;S.rolls.unshift({id:r.id,type:r.type||'35',film:r.film,count:r.shot,date:Date.now()});S.roll=null;buf3=[];halfBuf=[];save();renderCam();openRoll(r.id,anim)}
+$('#main').onclick=()=>{const r=S.roll;if(r&&r.shot>0)finishRoll(r.type!=='ix'&&r.type!=='pal');else{if(r){pick.type=r.type||'35';pick.film=r.film;pick.fmt=r.fmt||'mini'}S.roll=null;buf3=[];halfBuf=[];save();renderCam();renderPick();show('vPick')}};
 
 let urls=[],cur=[],idx=0;
 async function openRoll(id,anim){
