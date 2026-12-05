@@ -107,6 +107,7 @@ nav button[aria-current=true]{background:var(--ink);color:#2a0d07}
 .film .can{width:30px;height:38px}
 .film b{font-size:17px;line-height:1.1}.film span{font-size:14px;opacity:.85;line-height:1.3}.film em{font-style:normal;font-size:13px;font-weight:600;opacity:.75}
 .seg{display:flex;gap:6px;margin:16px 0;background:#0003;padding:4px;border-radius:14px}
+#cSeg button,#tSeg button{flex:1 0 auto;padding:0 12px;font-size:14px;white-space:nowrap}
 .seg button{flex:1;border-radius:10px;background:transparent;font-weight:700}
 .seg button[aria-pressed=true]{background:var(--ink);color:#2a0d07}
 .note{font-size:13px;opacity:.8;margin-top:10px}
@@ -114,6 +115,7 @@ nav button[aria-current=true]{background:var(--ink);color:#2a0d07}
 <section id="vPick" class="sheet" hidden>
 <h2>Elige cámara y película</h2><p class="s">Quedas con ella hasta terminar el rollo.</p>
 <div class="seg" id="tSeg" style="margin:0 0 14px;flex-wrap:wrap"><button data-t="35">35 mm</button><button data-t="ix">Instantánea</button><button data-t="3d">3D · 3 lentes</button><button data-t="pal">Pal</button><button data-t="vid">Video</button></div>
+<div class="seg" id="cSeg" style="flex-wrap:wrap;margin:0 0 12px"></div>
 <div class="films" id="films"></div>
 <div class="seg" id="fSeg" hidden><button data-f="mini">Mini</button><button data-f="square">Square</button><button data-f="wide">Wide</button></div>
 <div class="seg" id="seg"><button data-n="12">12 fotos</button><button data-n="24">24 fotos</button><button data-n="36">36 fotos</button></div>
@@ -171,22 +173,60 @@ nav button[aria-current=true]{background:var(--ink);color:#2a0d07}
 
 <script>
 {
+const P=(id,n,iso,d,cats,col,st,lo,hi,ga,con,sat,sh,hl,gr,vig,x)=>Object.assign({id,n,iso,d,cats,col,st,lo,hi,ga,con,sat,sh,hl,gr,vig},x||{});
+const Z=[0,0,0],M=v=>[v,v,v];
 const FILMS=[
- {id:'portra',n:'Portra 400',iso:400,d:'Piel cálida y suave, el rollo de bodas y retratos.',col:'#ece6da',st:'#e8641c',lo:[.05,.045,.04],hi:[.99,.96,.9],ga:[.95,.98,1.03],con:.15,sat:.88,sh:[0,.01,.02],hl:[.03,.015,-.01],gr:10,vig:.18},
- {id:'gold',n:'Gold 200',iso:200,d:'Dorado y nostálgico, sol de la tarde.',col:'#f5b400',st:'#c8102e',lo:[.04,.03,.02],hi:[1,.95,.82],ga:[.92,.97,1.08],con:.3,sat:1.12,sh:[.01,0,-.01],hl:[.04,.02,-.03],gr:12,vig:.25},
- {id:'superia',n:'Superia 400',iso:400,d:'Verdes Fuji y sombras frías, foto de calle.',col:'#1f8a4c',st:'#e6e6e6',lo:[.03,.05,.05],hi:[.96,.99,.97],ga:[1.03,.97,.99],con:.3,sat:1.05,sh:[-.02,.015,.02],hl:[.01,.01,0],gr:14,vig:.2},
- {id:'chrome',n:'Classic Chrome',iso:160,d:'Colores apagados y sombras duras, estilo documental.',col:'#3b3f45',st:'#b9b4ab',lo:[.03,.03,.035],hi:[.96,.95,.92],ga:[1,1,1.02],con:.4,sat:.72,sh:[-.005,.005,.015],hl:[.015,.01,-.005],gr:6,vig:.15},
- {id:'kodachrome',n:'Kodachrome 64',iso:64,d:'Rojos intensos y contraste de revista vieja.',col:'#7a1f1f',st:'#f5b400',lo:[0,0,.01],hi:[1,.97,.93],ga:[.97,1.02,1.05],con:.5,sat:1.25,sh:[0,-.005,.01],hl:[.02,.01,-.02],gr:5,vig:.28},
- {id:'cinestill',n:'CineStill 800T',iso:800,d:'Luz de tungsteno y halos rojos en luces de noche.',col:'#23324f',st:'#d6202f',lo:[.03,.05,.07],hi:[.95,.97,1],ga:[1.04,1,.94],con:.3,sat:1,sh:[-.02,.01,.03],hl:[.02,0,0],gr:20,vig:.22,hal:true},
- {id:'ektar',n:'Ektar 100',iso:100,d:'La premium de Kodak: grano finísimo y colores muy vivos.',col:'#f2a900',st:'#111',lo:[0,0,.01],hi:[1,.98,.96],ga:[.97,1,1.03],con:.45,sat:1.3,sh:[0,0,.015],hl:[.03,.01,-.01],gr:4,vig:.2},
- {id:'pro400h',n:'Pro 400H',iso:400,d:'Fuji pastel: verdes menta y luces aireadas.',col:'#e9eef0',st:'#2f8f6f',lo:[.06,.07,.07],hi:[.98,1,.98],ga:[1.02,.96,.97],con:.1,sat:.85,sh:[-.01,.015,.025],hl:[.01,.02,.02],gr:10,vig:.12},
- {id:'natura',n:'Natura 1600',iso:1600,d:'Fuji de noche: grano marcado y tonos fríos suaves.',col:'#1c1c1c',st:'#c9a227',lo:[.06,.07,.08],hi:[.96,.98,.97],ga:[1.02,.97,.98],con:.2,sat:.9,sh:[-.015,.015,.02],hl:[.02,.02,.01],gr:24,vig:.2},
- {id:'pan100',n:'PAN 100',iso:100,d:'Blanco y negro limpio, grano fino y grises suaves.',col:'#d9d9d6',st:'#1a1a1a',lo:[.03,.03,.03],hi:[.97,.97,.97],ga:[1,1,1],con:.4,sat:0,sh:[0,0,0],hl:[0,0,0],gr:12,vig:.2,bw:[.3,.6,.1]},
- {id:'trix',n:'Tri‑X 400',iso:400,d:'Blanco y negro con grano marcado, de reportero.',col:'#f2f2ee',st:'#111',lo:[.04,.04,.04],hi:[.98,.98,.98],ga:[1,1,1],con:.55,sat:0,sh:[0,0,0],hl:[0,0,0],gr:26,vig:.3,bw:[.35,.55,.1]}
+ P('portra','Portra 400',400,'Piel cálida y suave, el rollo de bodas y retratos.',['kodak','retrato'],'#ece6da','#e8641c',[.05,.045,.04],[.99,.96,.9],[.95,.98,1.03],.15,.88,[0,.01,.02],[.03,.015,-.01],10,.18),
+ P('portra160nc','Portra 160NC',160,'Contraste bajo y tonos neutros, ideal a contraluz.',['kodak','retrato'],'#f3c623','#7a3e9d',[.05,.05,.05],[.97,.96,.93],[.98,.99,1.01],.05,.8,[0,.005,.01],[.02,.01,0],6,.12),
+ P('portra160vc','Portra 160VC',160,'Portra con colores vivos para días de sol.',['kodak','paisaje'],'#f3c623','#d81b60',[.03,.03,.04],[1,.98,.94],[.96,.99,1.02],.3,1.12,[-.005,.005,.015],[.025,.01,-.01],6,.15),
+ P('gold','Gold 200',200,'Dorado y nostálgico, sol de la tarde.',['kodak','calle'],'#f5b400','#c8102e',[.04,.03,.02],[1,.95,.82],[.92,.97,1.08],.3,1.12,[.01,0,-.01],[.04,.02,-.03],12,.25),
+ P('ultramax','UltraMax 400',400,'Cálido y con punch, el todoterreno de Kodak.',['kodak','calle'],'#f5b400','#1d3f8f',[.03,.035,.04],[1,.96,.86],[.95,.98,1.04],.35,1.15,[-.01,.005,.02],[.04,.02,-.02],16,.22),
+ P('colorplus','ColorPlus 200',200,'Cálido y algo lavado, foto de álbum familiar.',['kodak','calle'],'#f5b400','#e65100',[.06,.05,.04],[.98,.94,.84],[.94,.98,1.06],.15,1,[.01,0,-.005],[.04,.02,-.02],14,.2),
+ P('proimage','Pro Image 100',100,'Limpio y cálido, rojos bonitos en la piel.',['kodak','retrato'],'#f5b400','#00796b',[.03,.03,.03],[1,.96,.9],[.96,.99,1.03],.3,1.1,[0,0,.01],[.03,.015,-.01],8,.15),
+ P('ektar','Ektar 100',100,'La premium de Kodak: grano finísimo y colores muy vivos.',['kodak','paisaje'],'#f2a900','#111',[0,0,.01],[1,.98,.96],[.97,1,1.03],.45,1.3,[0,0,.015],[.03,.01,-.01],4,.2),
+ P('kodachrome','Kodachrome 64',64,'Rojos intensos y contraste de revista vieja.',['kodak','paisaje','calle'],'#7a1f1f','#f5b400',[0,0,.01],[1,.97,.93],[.97,1.02,1.05],.5,1.25,[0,-.005,.01],[.02,.01,-.02],5,.28),
+ P('ektachrome','Ektachrome 64',64,'Diapositiva fría y nítida, azules profundos.',['kodak','paisaje'],'#6f8fd6','#f5d000',[0,0,.01],[.97,.98,1],[1.02,1,.96],.5,1.2,[-.01,0,.02],[0,.01,.02],5,.25),
+ P('trix','Tri‑X 400',400,'Blanco y negro con grano marcado, de reportero.',['kodak','bw','calle'],'#f2f2ee','#111',M(.04),M(.98),M(1),.55,0,Z,Z,26,.3,{bw:[.35,.55,.1]}),
+ P('superia','Superia 400',400,'Verdes Fuji y sombras frías, foto de calle.',['fuji','calle'],'#1f8a4c','#e6e6e6',[.03,.05,.05],[.96,.99,.97],[1.03,.97,.99],.3,1.05,[-.02,.015,.02],[.01,.01,0],14,.2),
+ P('pro400h','Pro 400H',400,'Fuji pastel: verdes menta y luces aireadas.',['fuji','retrato'],'#e9eef0','#2f8f6f',[.06,.07,.07],[.98,1,.98],[1.02,.96,.97],.1,.85,[-.01,.015,.025],[.01,.02,.02],10,.12),
+ P('c200','Fujicolor 200',200,'Fresco y verde, paisajes de viaje.',['fuji','paisaje'],'#3faa5a','#e0457b',[.04,.05,.05],[.97,1,.97],[1.02,.96,.98],.25,1,[-.015,.01,.015],[0,.01,.01],12,.18),
+ P('fuji400','Fujicolor 400',400,'Brillante y frío, el rollo de uso diario japonés.',['fuji','calle'],'#18a04a','#fff',[.03,.04,.05],[.98,1,1],[1.02,.98,.96],.3,1.05,[-.01,.01,.02],[0,.01,.02],14,.15),
+ P('classicneg','Classic Neg',200,'Contraste duro, sombras cian y luces rosadas.',['fuji','calle'],'#9bd3a8','#c9a227',[.03,.04,.05],[.98,.95,.9],M(1),.45,.85,[-.02,.01,.03],[.04,.015,-.01],8,.2),
+ P('chrome','Classic Chrome',160,'Colores apagados y sombras duras, estilo documental.',['fuji','calle'],'#3b3f45','#b9b4ab',[.03,.03,.035],[.96,.95,.92],[1,1,1.02],.4,.72,[-.005,.005,.015],[.015,.01,-.005],6,.15),
+ P('velvia','Velvia 100',100,'Saturación extrema, cielos y verdes intensos.',['fuji','paisaje'],'#2e7d32','#7b1fa2',Z,[1,1,.98],[1,1,.98],.55,1.45,[-.01,0,.02],[.01,0,0],4,.3),
+ P('provia','Provia 100',100,'Diapositiva neutra y rica, colores fieles.',['fuji','paisaje'],'#2b3d9b','#fff',[0,0,.005],[.99,.99,1],[1,1,.99],.45,1.18,[0,0,.01],Z,4,.22),
+ P('natura','Natura 1600',1600,'Fuji de noche: grano marcado y tonos fríos suaves.',['fuji','noche'],'#1c1c1c','#c9a227',[.06,.07,.08],[.96,.98,.97],[1.02,.97,.98],.2,.9,[-.015,.015,.02],[.02,.02,.01],24,.2),
+ P('eterna','Eterna 500',500,'Cine Fuji: colores bajos y sombras verde azuladas.',['fuji','cine'],'#a8927a','#c62828',[.04,.05,.06],[.95,.96,.95],[1.02,.98,.97],.2,.7,[-.015,.01,.025],[.015,.01,0],10,.2),
+ P('cinestill','CineStill 800T',800,'Luz de tungsteno y halos rojos en luces de noche.',['cine','noche'],'#23324f','#d6202f',[.03,.05,.07],[.95,.97,1],[1.04,1,.94],.3,1,[-.02,.01,.03],[.02,0,0],20,.22,{hal:true}),
+ P('cs400d','CineStill 400D',400,'Luz de día brillante con un halo suave.',['cine','paisaje'],'#9575cd','#fff',[.04,.04,.05],[1,.99,.96],[.97,.98,1],.2,1.05,[-.005,.005,.015],[.02,.01,0],12,.12,{hal:true}),
+ P('v50d','Vision3 50D',50,'Cine de día: limpio, fino y algo turquesa.',['cine','paisaje'],'#cfcfcf','#f5b400',[.03,.04,.045],[.98,.98,.96],[1,.99,.99],.25,.95,[-.01,.008,.02],[.02,.01,0],5,.15),
+ P('v250d','Vision3 250D',250,'Look de película moderna, contraste y teal.',['cine','calle'],'#d4a017','#222',[.03,.045,.05],[.97,.97,.95],[1,.98,.98],.35,.9,[-.015,.01,.025],[.02,.01,0],10,.22),
+ P('v500t','Vision3 500T',500,'Cine nocturno: tonos cálidos y fríos mezclados.',['cine','noche'],'#e0c36a','#8d6e63',[.05,.05,.06],[.96,.95,.93],[.98,1,1.02],.25,.85,[-.01,.01,.03],[.035,.015,-.01],18,.25,{hal:true}),
+ P('pan100','PAN 100',100,'Blanco y negro limpio, grano fino y grises suaves.',['bw','calle'],'#d9d9d6','#1a1a1a',M(.03),M(.97),M(1),.4,0,Z,Z,12,.2,{bw:[.3,.6,.1]}),
+ P('delta100','Delta 100',100,'Blanco y negro suave y fino, para retrato.',['bw','retrato'],'#e8e8e8','#555',M(.05),M(.96),M(1),.25,0,Z,Z,6,.15,{bw:[.28,.6,.12]}),
+ P('apx400','APX 400',400,'Grises melancólicos y grano visible.',['bw','paisaje'],'#cfcfcf','#c62828',M(.08),M(.92),M(1),.3,0,Z,Z,18,.25,{bw:[.3,.58,.12]}),
+ P('bwhard','Contraste 400',400,'Blanco y negro duro, negros profundos.',['bw','calle'],'#bdbdbd','#000',M(.02),M(.99),M(1),.7,0,Z,Z,20,.25,{bw:[.4,.5,.1]}),
+ P('sepia','Sepia antigua',25,'Foto de abuelo: tonos café, viñeta y mucho grano.',['bw','creativo'],'#6d4c41','#d7ccc8',[.1,.07,.04],[.95,.88,.72],M(1),.35,0,Z,Z,22,.45,{bw:[.3,.59,.11]}),
+ P('selred','Color selectivo',125,'Todo en blanco y negro menos rojos y amarillos.',['bw','creativo'],'#bdbdbd','#e53935',M(.03),M(.97),M(1),.35,1.2,Z,Z,10,.2,{sel:true}),
+ P('pastel','Pastel rosa',400,'Rosado suave y luminoso, para retratos tiernos.',['retrato','creativo'],'#f8bbd0','#fff',[.08,.06,.07],[1,.95,.95],[.95,1,1],0,.85,[.02,0,.02],[.03,0,.01],8,.1),
+ P('piel','Piel suave',400,'Brillante y suave, favorece la piel.',['retrato'],'#fce4ec','#e91e63',[.06,.05,.05],[1,.98,.97],[.92,.94,.96],0,.9,[.01,0,0],[.02,.01,.01],4,.05),
+ P('rosat','Rosa tungsteno',100,'Tonos magenta de luz interior.',['retrato','creativo'],'#ce93d8','#fff',[.07,.04,.07],[1,.92,.98],[.96,1.03,.98],.1,.9,[.02,-.01,.03],[.03,0,.02],10,.15),
+ P('lila','Diario lila',400,'Lavado y lavanda, como un diario viejo.',['retrato','creativo'],'#b39ddb','#fff',[.08,.07,.1],[.95,.93,.97],[1,1.01,.98],.1,.75,[.01,0,.03],[.01,0,.02],10,.18),
+ P('mate','Tierra mate',200,'Colores apagados y cálidos, estilo minimalista.',['creativo','calle'],'#a1887f','#efebe9',[.07,.06,.05],[.93,.9,.85],[1,1,1.02],.15,.6,[.01,0,-.005],[.02,.01,0],10,.2),
+ P('comida','Comida',100,'Cálido y saturado, hace ver la comida deliciosa.',['creativo'],'#ffcc80','#4fc3f7',[.03,.02,.01],[1,.96,.85],[.93,.98,1.08],.35,1.25,[.01,0,-.01],[.04,.02,-.02],6,.15),
+ P('nochehk','Noche neón',200,'Calles de noche con turquesas y rojos intensos.',['noche','creativo'],'#5c7fa8','#f4e7b0',[.02,.04,.05],[1,.98,.98],[.98,1,.98],.45,1.35,[-.02,.015,.03],[.03,0,0],14,.25,{hal:true}),
+ P('lomo','Lomo cruzado',100,'Proceso cruzado: contraste fuerte y colores locos.',['creativo'],'#212121','#ff4081',[0,.02,.06],[1,1,.85],[.95,.95,1.15],.6,1.3,[-.02,0,.06],[.03,.03,-.04],14,.45),
+ P('redscale','Redscale',50,'Película al revés: todo en rojo y naranja.',['creativo'],'#b71c1c','#ff9800',[.1,.03,0],[1,.75,.3],M(1),.35,0,Z,Z,16,.35,{bw:[.3,.55,.15]}),
+ P('quemado','Quemado',800,'Fugas de luz fuertes en cada foto.',['creativo'],'#ff7043','#fff59d',[.04,.03,.02],[1,.95,.85],[.94,.98,1.05],.3,1.15,[.01,0,-.01],[.04,.02,-.02],16,.25,{burn:true}),
+ P('mini','Miniatura',50,'Desenfoque arriba y abajo: el mundo parece de juguete.',['paisaje','creativo'],'#7986cb','#fff',[.02,.02,.02],[1,.99,.97],M(1),.35,1.25,Z,[.01,.005,0],4,.15,{tilt:true}),
+ P('ccd','CCD 2005',100,'Cámara digital compacta de los 2000: brillante y fría.',['creativo'],'#cfd8dc','#1e88e5',[.02,.02,.03],[1,1,1],[.95,.95,.92],.25,1.15,[0,0,.02],[0,.01,.03],3,.05,{bloom:true}),
+ P('grpos','Positivo GR',100,'Brillante y pastel con verdes menta, estilo Ricoh.',['paisaje','calle'],'#e0e0e0','#43a047',[.05,.06,.06],[1,1,.98],[.95,.92,.93],.1,.95,[-.01,.015,.02],[0,.02,.01],6,.1)
 ];
+const CATS=[['all','Todas'],['kodak','Kodak'],['fuji','Fuji'],['cine','Cine'],['bw','B y N'],['retrato','Retrato'],['paisaje','Paisaje'],['calle','Calle'],['noche','Noche'],['creativo','Creativos']];
 const INSTANT=[
  {id:'ix-color',n:'Instant Color',iso:800,d:'Colores suaves, sombras frías y luces lavadas.',col:'#f4f3ef',st:'#2aa7c9',lo:[.08,.08,.1],hi:[.97,.97,.94],ga:[1,.98,.95],con:.2,sat:.9,sh:[-.01,.01,.035],hl:[.03,.02,0],gr:6,vig:.12},
  {id:'ix-mono',n:'Instant Monocromo',iso:800,d:'Blanco y negro suave, grises plateados.',col:'#e9e9e6',st:'#222',lo:[.1,.1,.1],hi:[.95,.95,.95],ga:[1,1,1],con:.3,sat:0,sh:[0,0,0],hl:[0,0,0],gr:8,vig:.15,bw:[.3,.59,.11]},
+ {id:'ix-pack',n:'Pack Film',iso:100,d:'Polaroid de despegar: negros lavados y tonos fríos.',col:'#d7d7d0',st:'#5d4037',lo:[.1,.1,.11],hi:[.95,.95,.93],ga:[1,.98,.96],con:.25,sat:.8,sh:[-.01,.01,.03],hl:[.02,.01,0],gr:10,vig:.2},
  {id:'ix-sepia',n:'Instant Sepia',iso:800,d:'Tonos café de foto antigua.',col:'#efe3cf',st:'#8a5a2b',lo:[.12,.09,.06],hi:[.98,.92,.8],ga:[1,1.02,1.06],con:.25,sat:0,sh:[0,0,0],hl:[0,0,0],gr:8,vig:.18,bw:[.3,.59,.11]}
 ];
 const TYPES={'35':{model:'R‑35 AUTO',label:'35 mm',films:FILMS},ix:{model:'INSTANT MINI',label:'Instantánea',films:INSTANT},pal:{model:'PAL · BOLSILLO',label:'Pal',films:INSTANT},vid:{model:'SUPER 8 · VIDEO',label:'Video',films:FILMS},'3d':{model:'3D · 3 LENTES',label:'3D',films:FILMS}};
@@ -212,14 +252,16 @@ function grade(cv,f){
  let seed=(Math.random()*4294967295>>>0)||7;const cx=W/2,cy=H/2,md=cx*cx+cy*cy,bw=f.bw;
  for(let y=0;y<H;y++){const dy=(y-cy)*(y-cy);for(let x=0;x<W;x++){
   const i=(y*W+x)*4;let r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255;const L=.299*r+.587*g+.114*b;
-  if(bw){r=g=b=bw[0]*r+bw[1]*g+bw[2]*b}else{r=L+(r-L)*f.sat;g=L+(g-L)*f.sat;b=L+(b-L)*f.sat}
+  if(f.sel){const mx=Math.max(r,g,b),dl=mx-Math.min(r,g,b),w=(dl>.08&&r>=b&&(r>=g||g-r<.1))?Math.min(1,(dl-.08)*4):0;r=L+(r-L)*w*f.sat;g=L+(g-L)*w*f.sat;b=L+(b-L)*w*f.sat}else if(bw){r=g=b=bw[0]*r+bw[1]*g+bw[2]*b}else{r=L+(r-L)*f.sat;g=L+(g-L)*f.sat;b=L+(b-L)*f.sat}
   const ws=(1-L)*(1-L),wh=L*L;r+=f.sh[0]*ws+f.hl[0]*wh;g+=f.sh[1]*ws+f.hl[1]*wh;b+=f.sh[2]*ws+f.hl[2]*wh;
   r=r<0?0:r>1?1:r;g=g<0?0:g>1?1:g;b=b<0?0:b>1?1:b;
   seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;const m=2*L-1;const n=((seed>>>0)/4294967296-.5)*2*f.gr*(1-m*m*.6);
   const t=((x-cx)*(x-cx)+dy)/md,v=1-f.vig*t*(.4+.6*t);
   d[i]=(lr[(r*255+.5)|0]+n)*v;d[i+1]=(lg[(g*255+.5)|0]+n)*v;d[i+2]=(lb[(b*255+.5)|0]+n)*v}}
  ctx.putImageData(im,0,0);return ctx}
-function halation(ctx,W,H){const s=document.createElement('canvas');s.width=Math.max(8,W/24|0);s.height=Math.max(6,H/24|0);const c=s.getContext('2d',{willReadFrequently:true});c.drawImage(ctx.canvas,0,0,s.width,s.height);const im=c.getImageData(0,0,s.width,s.height),d=im.data;for(let i=0;i<d.length;i+=4){const L=(.299*d[i]+.587*d[i+1]+.114*d[i+2])/255,k=L>.72?(L-.72)/.28:0;d[i]=255*k;d[i+1]=60*k;d[i+2]=20*k;d[i+3]=255}c.putImageData(im,0,0);ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.75;ctx.imageSmoothingQuality='high';ctx.drawImage(s,0,0,W,H);ctx.drawImage(s,-W*.02,-H*.02,W*1.04,H*1.04);ctx.restore()}
+function halation(ctx,W,H,cl,al){cl=cl||[255,60,20];const s=document.createElement('canvas');s.width=Math.max(8,W/24|0);s.height=Math.max(6,H/24|0);const c=s.getContext('2d',{willReadFrequently:true});c.drawImage(ctx.canvas,0,0,s.width,s.height);const im=c.getImageData(0,0,s.width,s.height),d=im.data;for(let i=0;i<d.length;i+=4){const L=(.299*d[i]+.587*d[i+1]+.114*d[i+2])/255,k=L>.72?(L-.72)/.28:0;d[i]=cl[0]*k;d[i+1]=cl[1]*k;d[i+2]=cl[2]*k;d[i+3]=255}c.putImageData(im,0,0);ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=al||.75;ctx.imageSmoothingQuality='high';ctx.drawImage(s,0,0,W,H);ctx.drawImage(s,-W*.02,-H*.02,W*1.04,H*1.04);ctx.restore()}
+function tilt(ctx,W,H){const s=document.createElement('canvas');s.width=Math.max(8,W/14|0);s.height=Math.max(8,H/14|0);const c=s.getContext('2d');c.drawImage(ctx.canvas,0,0,s.width,s.height);const b=document.createElement('canvas');b.width=W;b.height=H;const bc=b.getContext('2d');bc.imageSmoothingQuality='high';bc.drawImage(s,0,0,W,H);bc.globalCompositeOperation='destination-out';const g=bc.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.36,'rgba(0,0,0,1)');g.addColorStop(.64,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');bc.fillStyle=g;bc.fillRect(0,0,W,H);ctx.drawImage(b,0,0)}
+function extras(ctx,f,W,H){if(f.hal)halation(ctx,W,H);if(f.bloom)halation(ctx,W,H,[230,240,255],.35);if(f.tilt)tilt(ctx,W,H);if(f.burn){leak(ctx,W,H);leak(ctx,W,H)}}
 function leak(ctx,W,H){const x=Math.random()<.5?0:W,y=Math.random()*H,R=Math.max(W,H)*(.35+Math.random()*.3),g=ctx.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,'rgba(255,80,20,.8)');g.addColorStop(.45,'rgba(255,150,40,.35)');g.addColorStop(1,'rgba(255,150,40,0)');ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}
 function stamp(ctx,W,H){const n=new Date(),p=v=>String(v).padStart(2,' ');const t=`'${String(n.getFullYear()).slice(2)} ${p(n.getMonth()+1)} ${p(n.getDate())}`;const z=Math.round(Math.min(W,H)*.045);ctx.save();ctx.font=`700 ${z}px "Courier New",monospace`;ctx.textAlign='right';ctx.fillStyle='#ff9a2e';ctx.shadowColor='rgba(255,80,0,.95)';ctx.shadowBlur=z*.45;for(let k=0;k<2;k++)ctx.fillText(t,W-z*1.3,H-z*1.1);ctx.restore()}
 function toCanvas(src,mirror,max,aspect){
@@ -231,9 +273,9 @@ const toBlob=(cv,type,q)=>new Promise((ok,ko)=>cv.toBlob(b=>b?ok(b):ko(new Error
 async function store(blob,ext){const r=S.roll;await putShot({roll:r.id,n:r.shot+1,film:r.film,ext,blob,t:Date.now()});r.shot++;save()}
 
 async function shoot35(src,mirror){const f=F(S.roll.film),cv=toCanvas(src,mirror,2560),W=cv.width,H=cv.height,ctx=grade(cv,f);
- if(f.hal)halation(ctx,W,H);if(S.set.leak&&!f.bw&&Math.random()<.3)leak(ctx,W,H);if(S.set.date)stamp(ctx,W,H);await store(await toBlob(cv,'image/jpeg',.9),'jpg')}
+ extras(ctx,f,W,H);if(S.set.leak&&!f.bw&&!f.burn&&Math.random()<.3)leak(ctx,W,H);if(S.set.date)stamp(ctx,W,H);await store(await toBlob(cv,'image/jpeg',.9),'jpg')}
 const FMT={mini:[54,46],square:[72,62],wide:[108,99]};
-async function shootIx(src,mirror){const f=F(S.roll.film),[cwm,iwm]=FMT[S.roll.fmt||'mini'],iw=iwm*20,cw=cwm*20,im=toCanvas(src,mirror,Math.max(iw,1240),iwm/62);grade(im,f);
+async function shootIx(src,mirror){const f=F(S.roll.film),[cwm,iwm]=FMT[S.roll.fmt||'mini'],iw=iwm*20,cw=cwm*20,im=toCanvas(src,mirror,Math.max(iw,1240),iwm/62);extras(grade(im,f),f,im.width,im.height);
  const card=document.createElement('canvas');card.width=cw;card.height=1720;const c=card.getContext('2d'),x=(cw-iw)/2;
  c.fillStyle='#f6f4ef';c.fillRect(0,0,cw,1720);c.drawImage(im,x,140,iw,1240);c.strokeStyle='rgba(0,0,0,.12)';c.lineWidth=2;c.strokeRect(x,140,iw,1240);
  const blob=await toBlob(card,'image/jpeg',.92);await store(blob,'jpg');return blob}
@@ -251,7 +293,7 @@ async function shoot3d(frames){
  const f=F(S.roll.film),W=frames[1].width,H=frames[1].height,k=W/160,g=frames.map(c=>grayOf(c,160));
  const off=[offsetOf(g[1],g[0]),[0,0],offsetOf(g[1],g[2])].map(o=>[o[0]*k,o[1]*k]);
  const m=Math.ceil(Math.max(...off.flat().map(Math.abs)))+2,cw=W-2*m,ch=H-2*m,ow=Math.min(720,cw),oh=Math.round(ch*ow/cw);
- const outs=frames.map((cv,i)=>{const o=document.createElement('canvas');o.width=ow;o.height=oh;o.getContext('2d').drawImage(cv,m+off[i][0],m+off[i][1],cw,ch,0,0,ow,oh);const ctx=grade(o,f);if(f.hal)halation(ctx,ow,oh);return o});
+ const outs=frames.map((cv,i)=>{const o=document.createElement('canvas');o.width=ow;o.height=oh;o.getContext('2d').drawImage(cv,m+off[i][0],m+off[i][1],cw,ch,0,0,ow,oh);const ctx=grade(o,f);extras(ctx,f,ow,oh);return o});
  if(S.set.date)outs.forEach(o=>stamp(o.getContext('2d'),ow,oh));
  await store(await gifOf(outs,[0,1,2,1],120),'gif')}
 
@@ -295,15 +337,16 @@ function renderCam(){
  $('#main').textContent=!r?'Cargar rollo':r.shot===0?'Cambiar rollo':r.type==='ix'?'Terminar paquete':r.type==='pal'?'Terminar sesión':r.type==='vid'?'Revelar cartucho':'Revelar rollo';
  $('#shut').disabled=!!r&&r.shot>=r.exp;$('#imp').hidden=!!r&&r.type==='vid';glSync()}
 
-let pick={type:'35',film:'portra',exp:36,fmt:'mini'};
+let pick={type:'35',film:'portra',exp:36,fmt:'mini',cat:'all'};
 function renderPick(){
- const t=TYPES[pick.type];if(!t.films.some(f=>f.id===pick.film))pick.film=t.films[0].id;
+ const t=TYPES[pick.type];if(!t.films.some(f=>f.id===pick.film))pick.film=t.films[0].id;const hasC=t.films===FILMS;$('#cSeg').hidden=!hasC;if(hasC)$('#cSeg').innerHTML=CATS.map(([k,l])=>`<button data-c="${k}" aria-pressed="${k===pick.cat}">${l}</button>`).join('');const list=hasC&&pick.cat!=='all'?t.films.filter(f=>f.cats.includes(pick.cat)):t.films;
  for(const b of $('#tSeg').children)b.setAttribute('aria-pressed',String(b.dataset.t===pick.type));
- $('#films').innerHTML=t.films.map(f=>`<button class="film" data-id="${f.id}" aria-pressed="${f.id===pick.film}"><div class="can" style="background:${canGrad(f)}"></div><b>${f.n}</b><em>ISO ${f.iso}</em><span>${f.d}</span></button>`).join('');
+ $('#films').innerHTML=list.map(f=>`<button class="film" data-id="${f.id}" aria-pressed="${f.id===pick.film}"><div class="can" style="background:${canGrad(f)}"></div><b>${f.n}</b><em>ISO ${f.iso}</em><span>${f.d}</span></button>`).join('');
  $('#seg').hidden=pick.type==='ix'||pick.type==='pal'||pick.type==='vid';$('#fSeg').hidden=pick.type!=='pal';for(const b of $('#fSeg').children)b.setAttribute('aria-pressed',String(b.dataset.f===pick.fmt));
  for(const b of $('#seg').children)b.setAttribute('aria-pressed',String(+b.dataset.n===pick.exp))}
 $('#tSeg').onclick=e=>{const b=e.target.closest('button');if(b){pick.type=b.dataset.t;renderPick()}};
 $('#films').onclick=e=>{const b=e.target.closest('.film');if(b){pick.film=b.dataset.id;renderPick()}};
+$('#cSeg').onclick=e=>{const b=e.target.closest('button');if(b){pick.cat=b.dataset.c;renderPick()}};
 $('#fSeg').onclick=e=>{const b=e.target.closest('button');if(b){pick.fmt=b.dataset.f;renderPick()}};
 $('#seg').onclick=e=>{const b=e.target.closest('button');if(b){pick.exp=+b.dataset.n;renderPick()}};
 $('#pBack').onclick=()=>show('vCam');
